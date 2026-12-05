@@ -276,16 +276,35 @@ and disables decorative animation.
 
 ## 9. Deployment
 
-Deploys cleanly to Vercel (API route included):
+### Deploy to Vercel
 
-```bash
-npm i -g vercel
-vercel
-```
+1. Import this repository in the [Vercel dashboard](https://vercel.com/new).
+2. Keep the Root Directory at the repository root (the folder containing
+   `package.json`). Vercel detects Next.js automatically; leave the Build
+   Command and Output Directory at their defaults.
+3. Add the contact-form environment variables below in **Project → Settings →
+   Environment Variables**. Set them for each environment where the form should
+   send email. Use Vercel's encrypted values for credentials, never commit them.
+4. Deploy. The `prebuild` script indexes and copies certificates before
+   `next build`; no Poppler install is required because the generated previews
+   are included in the repository.
 
-Add the same environment variables in the Vercel dashboard
-(Project → Settings → Environment Variables):
-`CONTACT_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`.
+The contact API runs as a Node.js serverless function. The site can be deployed
+without SMTP settings, but the contact form will respond that email delivery is
+not configured until these variables are set:
+
+| Variable | Value |
+| --- | --- |
+| `CONTACT_EMAIL` | Inbox that receives messages |
+| `SMTP_HOST` | SMTP server hostname |
+| `SMTP_PORT` | SMTP server port, commonly `465` |
+| `SMTP_SECURE` | `true` for implicit TLS, commonly with port `465` |
+| `SMTP_USER` | SMTP account username |
+| `SMTP_PASS` | SMTP password or provider app password |
+
+After changing environment variables in Vercel, redeploy for them to take
+effect. For CLI deployment, run `npx vercel` from the repository root and use
+`npx vercel --prod` for a production deployment.
 
 
 ## Refinement implementation notes
