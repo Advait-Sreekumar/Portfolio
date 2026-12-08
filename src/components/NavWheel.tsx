@@ -29,6 +29,7 @@ export default function NavWheel() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const rotation = useRef(ACTIVE_ANGLE);
   const frozen = useRef<number | null>(null);
+  const wheelDelta = useRef(0);
 
   useEffect(() => {
     const show = () => setReady(true);
@@ -87,6 +88,37 @@ export default function NavWheel() {
       dockRef.current?.focus({ preventScroll: true });
     };
   }, [mobileOpen]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!ready || isMobile || !nav) return;
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      const multiplier = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? window.innerHeight
+          : 1;
+      wheelDelta.current += delta * multiplier;
+
+      const stepSize = 80;
+      const steps = Math.trunc(Math.abs(wheelDelta.current) / stepSize);
+      if (!steps) return;
+
+      const direction = Math.sign(wheelDelta.current);
+      wheelDelta.current -= direction * steps * stepSize;
+      setPreview((current) => {
+        const next = ((current ?? activeIndex) + direction * steps) % SECTIONS.length;
+        return (next + SECTIONS.length) % SECTIONS.length;
+      });
+    };
+
+    nav.addEventListener("wheel", onWheel, { passive: false });
+    return () => nav.removeEventListener("wheel", onWheel);
+  }, [activeIndex, isMobile, ready]);
 
   const goTo = useCallback((id: string) => {
     const element = document.getElementById(id);
@@ -165,7 +197,7 @@ export default function NavWheel() {
                   style={{ "--ia": angle } as React.CSSProperties}
                   aria-label={`${s.fullLabel}${isCurrent ? " (current section)" : ""}`}
                   aria-current={isCurrent ? "location" : undefined}
-                  onClick={() => goTo(s.id)}
+                  onClick={() => { setPreview(i); goTo(s.id); }}
                   onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setPreview(i); }}
                 >
                   <span className="nw-btn-icon">
@@ -239,6 +271,7 @@ export default function NavWheel() {
           onMouseLeave={() => {
             setExpanded(false);
             setPreview(null);
+            wheelDelta.current = 0;
           }}
           onFocus={() => setExpanded(true)}
           onBlur={(e) => {

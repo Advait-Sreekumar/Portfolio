@@ -196,6 +196,12 @@ ol {
   display: block;
 }
 
+.kx-sparks,
+.kx-svg {
+  transform: translateX(1.6vw) scale(1.1);
+  transform-origin: center;
+}
+
 .kx-sparks {
   position: absolute;
   inset: 0;
@@ -2033,6 +2039,11 @@ main {
    RESPONSIVE
    ════════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {
+  .kx-sparks,
+  .kx-svg {
+    transform: translateX(1.6vw) scale(1.02);
+  }
+
   .hero-copy {
     top: 56%;
   }
@@ -2052,6 +2063,11 @@ main {
 }
 
 @media (max-width: 640px) {
+  .kx-sparks,
+  .kx-svg {
+    transform: none;
+  }
+
   body { font-size: 16.5px; }
 
   .field-row {
